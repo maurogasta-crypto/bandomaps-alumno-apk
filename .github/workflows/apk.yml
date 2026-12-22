@@ -47,7 +47,9 @@ jobs:
       - name: Compilar
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
+          VC=$(( $(date +%s) / 60 ))
+          echo "VC=$VC" >> "$GITHUB_ENV"
+          ./gradlew --no-daemon assembleRelease -PvCode=$VC
           cp app/build/outputs/apk/release/app-release.apk "$apk"
 
       - name: Verificar la firma
@@ -68,3 +70,5 @@ jobs:
         run: |
           gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de $nombre" --notes "La última APK de $nombre. Se instala tocándola desde el teléfono." --prerelease
           gh release upload ultimo "$apk" --clobber
+          # El título lleva la corrida (el versionCode): la app lo lee para saber si hay una versión nueva (Actualizar.java).
+          gh release edit ultimo --title "$nombre · corrida $VC"
